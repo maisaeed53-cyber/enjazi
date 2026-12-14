@@ -458,7 +458,7 @@ const STATUS={draft:['مسودة','لم يُرسل للمديرة بعد'],submi
 
 /* ===== الحالة ===== */
 let me=null,member=null,pf=null,items=[],comments=[],picUrl={},syncing=false,syncErr='',view='home',role='معلمة';
-let reviewing=null; // ملف تراجعه المديرة
+let reviewing=null,booting=true; // ملف تراجعه المديرة
 
 /* ===== النسخة المحلية في الجهاز ===== */
 let idb=null;
@@ -530,11 +530,13 @@ async function logout(){
 
 /* ===== بعد الدخول ===== */
 sb.auth.onAuthStateChange(async(ev,session)=>{
+ if(ev==='SIGNED_IN'&&!me&&!booting){location.reload();return}
  if(ev==='PASSWORD_RECOVERY'){const p=prompt('اكتبي كلمة المرور الجديدة (٦ أحرف على الأقل)');if(p){const{error}=await sb.auth.updateUser({password:p});alert(error?'تعذّر التغيير: '+error.message:'تم تغيير كلمة المرور')}}
 });
 async function start(){
  await openDB();
  const{data:{session}}=await sb.auth.getSession();
+ booting=false;
  if(!session){$('auth').hidden=false;return}
  me=session.user;
  const cached=await kget('u:'+me.id);

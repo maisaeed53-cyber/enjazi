@@ -230,6 +230,8 @@ main{padding:22px clamp(14px,3vw,32px) 100px}
   .cks{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}.ckx{white-space:nowrap;margin-inline-end:10px}
   .rtab th,.rtab td{padding:1px 6px!important;font-size:12px!important;line-height:1.55}.rtab{margin-top:8px}.rtab td.ck{text-align:center;color:var(--p);font-weight:900}
   .nmt td{height:26px}
+  .stp th,.stp td{text-align:center}.stp td:first-child{text-align:right}
+  .elp .ri td,.elp .ri th{font-size:15px;padding:10px}
   .rnote{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
   .rnote .cm{margin:0 0 6px}
   .rnote form{display:flex;gap:8px}.rnote input{flex:1}
@@ -513,9 +515,10 @@ const TPL={
  remedial:{t:'تقرير الرصد والخطة العلاجية للفاقد التعليمي',
   f:[['المادة','subj'],['الفصل الدراسي','sem'],['اليوم والتاريخ','date','d'],['الصف','cls'],['المهارة أو الوحدة','topic']],
   b:[['2',[['l','أهداف الرصد','goals',['تحديد المهارات الأساسية غير المتقنة','تشخيص أسباب ضعف التحصيل لدى الطالبات المستهدفات','بناء خطط علاجية فردية وجماعية لسد الفجوة','قياس أثر المعالجة بعد تطبيق الخطة']],['l','المهارات الأساسية المستهدفة','skills']]],
-   ['x','نتائج الاختبار التشخيصي (قبل المعالجة)','text'],
+   ['x','ملخص نتائج الاختبار التشخيصي','text'],
    ['2',[['l','الخطة العلاجية المقترحة','plan',['مجموعات صغيرة للدعم بحسب نوع الضعف','أوراق عمل تدريبية على المهارة','أنشطة تطبيقية','حصص تقوية إضافية']],['l','أدوات القياس بعد المعالجة','tools',['اختبار بعدي بنفس مهارة الاختبار القبلي','ملاحظة الأداء في الأنشطة الصفية','تقييم شفهي فردي أثناء الحصة','مراجعة الواجبات المخصصة للخطة']]]],
-   ['ph','الشواهد (أوراق عمل، اختبارات، تحليل نتائج)']]},
+   ['st','نتائج الاختبار التشخيصي للطالبات (قبل المعالجة)','students',['دعم بالأقران','خطة فردية مكثفة','خطة جماعية']],
+   ['ph','الشواهد (أوراق عمل، اختبارات، تحليل نتائج)',null,1]]},
  national:{t:'المشاركة بالفعاليات الوطنية وتعزيز الانتماء الوطني',
   f:[['اسم البرنامج','topic'],['بداية التنفيذ','date','d'],['نهاية التنفيذ','end','d'],['المرحلة','stage'],['الصف','cls'],['عدد الطالبات المشاركات','girls','n'],['عدد أولياء الأمور المشاركين','parentsN','n']],
   b:[['nl','الاستراتيجيات المستخدمة في التفعيل','ways',['تجهيز الفقرات الوطنية (إذاعة مدرسية، أناشيد، عروض مرئية)','تزيين المدرسة والفصول بالأعلام والشعارات الوطنية','عرض مقاطع مرئية وطنية تعزز الانتماء والولاء','تنفيذ مسابقات وطنية (أسئلة، رسم، أفضل عمل فني)','إشراك الطالبات في تقديم فقرات الحفل']],['ph','الشواهد']]},
@@ -542,6 +545,7 @@ function tplDefault(el,key,def){
  const R=REP[el]||{};
  return key==='goals'?(R.g||[]):key==='results'?(R.r||[]):key==='recs'?(R.c||[]):[];
 }
+const ORD=['أولاً','ثانياً','ثالثاً','رابعاً','خامساً','سادساً','سابعاً','ثامناً','تاسعاً','عاشراً','الحادي عشر'];
 
 
 /* ===== الاتصال ===== */
@@ -774,9 +778,12 @@ function blockHTML(b,v,it,tid){
  if(kind==='x'){const auto=AUTO.includes(tid);return`<div class="gen"><label for="eText">${esc(lab)}${auto?'، كُتب لك تلقائياً ويمكنك تعديله':''}</label><textarea id="eText" rows="4">${esc(it?it.text:v.text||'')}</textarea>${auto?'<div style="margin-top:8px"><button type="button" class="ghost" id="eRegen">اكتب صياغة أخرى</button></div>':''}</div>`}
  if(kind==='l'||kind==='nl'||kind==='nm')return`<label>${esc(lab)} <small class="mut">(كل ${kind==='nm'?'اسم':'بند'} في سطر)</small></label><textarea data-k="${k}" data-list rows="${kind==='nm'?3:4}">${esc((v[k]||[]).join('\n'))}</textarea>`;
  if(kind==='c')return`<label>${esc(lab)}</label>${chips(k,x,v[k]||[])}`;
+ if(kind==='st'){const S=(v[k]&&v[k].length?v[k]:[]).concat(Array(Math.max(3,8-(v[k]||[]).length)).fill(null)),sk=(v.skills||[]).slice(0,4);
+  return`<label>${esc(lab)}</label><p class="mut" style="margin:0 0 6px;font-size:13px">اكتبي اسم الطالبة، وعلّمي المهارات التي أتقنتها، واختاري الخطة المقترحة لها. المهارات تُؤخذ من خانة «المهارات الأساسية المستهدفة».</p><div class="rtw"><table class="rt" id="stTab" data-k="${k}" data-st><thead><tr><th>اسم الطالبة</th>${[0,1,2,3].map(j=>`<th>المهارة ${ar(j+1)}${sk[j]?`<br><small>${esc(sk[j])}</small>`:''}<br><small>أتقنت</small></th>`).join('')}<th>الخطة المقترحة</th></tr></thead><tbody>${S.map(r=>stRow(r,x)).join('')}</tbody></table></div><button type="button" class="ghost" id="stAdd" style="margin-bottom:10px">إضافة صف</button>`}
  if(kind==='r'){const R=v[k]||{};return`<label>${esc(lab)}</label><div class="rtw"><table class="rt"><thead><tr><th>م</th><th>${esc(lab)}</th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${x.map((c,i)=>`<tr><td>${ar(i+1)}</td><td>${esc(c)}</td>${cols.map((_,j)=>`<td><input type="radio" name="r_${k}_${i}" value="${j}" ${R[i]===j?'checked':''} aria-label="${esc(c)}: ${esc(cols[j])}"></td>`).join('')}</tr>`).join('')}</tbody></table></div><input type="hidden" data-k="${k}" data-rate="${x.length}">`}
  return'';
 }
+const stRow=(r,plans)=>`<tr><td><input aria-label="اسم الطالبة" value="${esc(r?r.n:'')}" style="min-width:130px"></td>${[0,1,2,3].map(j=>`<td><input type="checkbox" aria-label="أتقنت المهارة ${j+1}" ${r&&r.m&&r.m[j]?'checked':''}></td>`).join('')}<td><select aria-label="الخطة المقترحة"><option value=""></option>${plans.map(o=>`<option ${r&&r.p===o?'selected':''}>${esc(o)}</option>`).join('')}</select></td></tr>`;
 function drawForm(it){
  const e=ALL.find(x=>x.id===cur.el),T=TPL[cur.tpl];
  $('eForm').innerHTML=`<div class="row">${T.f.map(f=>fieldHTML(f,e,it,cur.v)).join('')}</div>${T.b.map(b=>blockHTML(b,cur.v,it,cur.tpl)).join('')}`;
@@ -784,12 +791,14 @@ function drawForm(it){
  if($('eClass'))$('eClass').addEventListener('input',()=>{if(!cur.edited)gen()});
  if($('eText'))$('eText').addEventListener('input',()=>cur.edited=true);
  if($('eRegen'))$('eRegen').onclick=()=>gen(true);
+ if($('stAdd'))$('stAdd').onclick=()=>{const T=TPL[cur.tpl],b=T.b.find(x=>x[0]==='st');$('stTab').tBodies[0].insertAdjacentHTML('beforeend',stRow(null,b[3]))};
 }
 function readForm(){
  const v={};
  for(const n of $('eForm').querySelectorAll('[data-k]')){const k=n.dataset.k;
   if(n.hasAttribute('data-chips'))v[k]=[...n.children].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.textContent);
   else if(n.hasAttribute('data-list'))v[k]=n.value.split('\n').map(x=>x.trim()).filter(Boolean);
+  else if(n.hasAttribute('data-st'))v[k]=[...n.tBodies[0].rows].map(tr=>{const c=tr.querySelectorAll('input');return{n:c[0].value.trim(),m:[1,2,3,4].map(j=>c[j].checked),p:tr.querySelector('select').value}}).filter(r=>r.n);
   else if(n.hasAttribute('data-rate')){const R={};for(let i=0;i<+n.dataset.rate;i++){const c=$('eForm').querySelector(`input[name="r_${k}_${i}"]:checked`);if(c)R[i]=+c.value}v[k]=R}
   else v[k]=n.value.trim();}
  v.topic=$('eTopic')?$('eTopic').value.trim():'';v.cls=$('eClass')?$('eClass').value.trim():'';v.date=$('eDate')?$('eDate').value:'';v.text=$('eText')?$('eText').value.trim():'';
@@ -848,6 +857,8 @@ function rBlock(b,v,i,ps){
  if(kind==='c')return`<div class="rb">${esc(lab)}</div><div class="cks">${x.map(o=>`<span>${(v[k]||[]).includes(o)?'☑':'☐'} ${esc(o)}</span>`).join('')}</div>`;
  if(kind==='nm')return (v[k]||[]).length?`<div class="rb">${esc(lab)}</div><table class="ri nmt"><tr><th style="width:8%">م</th><th>الاسم</th><th style="width:30%">التوقيع</th></tr>${v[k].map((n,j)=>`<tr><td>${ar(j+1)}</td><td>${esc(n)}</td><td></td></tr>`).join('')}</table>`:'';
  if(kind==='r'){const R=v[k]||{};return`<table class="ri rtab"><tr><th style="width:5%">م</th><th>${esc(lab)}</th>${cols.map(c=>`<th style="width:9%">${esc(c)}</th>`).join('')}</tr>${x.map((c,j)=>`<tr><td>${ar(j+1)}</td><td>${esc(c)}</td>${cols.map((_,q)=>`<td class="ck">${R[j]===q?'✓':''}</td>`).join('')}</tr>`).join('')}</table>`}
+ if(kind==='st'){const S=v[k]||[];if(!S.length)return'';const sk=(v.skills||[]).slice(0,4);const N=Math.max(1,sk.length||4),J=[...Array(N).keys()];
+  return`<div class="rb">${esc(lab)}</div>${sk.length?`<p class="rt" style="font-size:13px;margin:0 0 4px">${sk.map((z,j)=>`المهارة (${ar(j+1)}): ${esc(z)}`).join(' · ')}</p>`:''}<table class="ri rtab stp"><tr><th rowspan="2">اسم الطالبة</th>${J.map(j=>`<th colspan="2">المهارة (${ar(j+1)})</th>`).join('')}<th rowspan="2" style="width:20%">الخطة المقترحة</th></tr><tr>${J.map(()=>'<th>أتقنت</th><th>لم تتقن</th>').join('')}</tr>${S.map(r=>`<tr><td>${esc(r.n)}</td>${J.map(j=>`<td class="ck">${r.m[j]?'✓':''}</td><td class="ck">${r.m[j]?'':'✓'}</td>`).join('')}<td>${esc(r.p)}</td></tr>`).join('')}</table>`}
  if(kind==='ph'&&x&&!ps.length)return'';
  if(kind==='ph')return`<div class="rb">${esc(lab)}</div><div class="ph3 n${Math.min(ps.length,4)}">${ps.length?ps.map(s=>`<img src="${s}" alt="">`).join(''):'<span class="noimg">لم تُرفق صور</span>'}</div>`;
  return'';
@@ -878,7 +889,9 @@ function renderFile(P,ITEMS,COMMENTS,rev){
  h+=`<div class="pg"><h2>ملخص الشواهد حسب عناصر الأداء</h2><table><thead><tr><th>العنصر</th><th style="width:70px">الوزن</th><th style="width:80px">الشواهد</th><th style="width:28%"></th></tr></thead><tbody>${EL.map(e=>{const n=c(e.id);return`<tr><td>${e.n}</td><td>${ar(e.w)}٪</td><td>${n?ar(n):'—'}</td><td><div class="sb"><span style="width:${n/max*100}%"></span></div></td></tr>`}).join('')}</tbody></table><p class="mut" style="margin-top:14px">الدورات وبرامج التطوير: ${ar(c('courses'))} · الإنجازات والمبادرات: ${ar(c('achv'))}</p></div>`;
  const cs=by('courses');if(cs.length)h+=`<div class="pg"><h2>التطوير المهني والدورات</h2><table><thead><tr><th>البرنامج</th><th>النوع</th><th>الجهة</th><th>التاريخ</th></tr></thead><tbody>${cs.map(i=>`<tr><td>${esc(i.topic)}</td><td>${esc(i.type)}</td><td>${esc(i.cls)}</td><td>${esc(fmtDate(i.date))}</td></tr>`).join('')}</tbody></table></div>${cs.map(i=>card(i,rev,P)).join('')}`;
  h+=by('achv').map(i=>card(i,rev,P)).join('');
- for(const e of EL)h+=by(e.id).map(i=>card(i,rev,P)).join('');
+ EL.forEach((e,n)=>{const its=by(e.id);if(!its.length)return;
+  h+=`<div class="pg rep elp"><div class="rh"><b>${ORD[n]}: ${esc(e.n)} | الوزن النسبي ${ar(e.w)}٪</b></div><table class="ri"><tr><th style="width:7%">م</th><th>الشواهد المقترحة للعنصر</th><th style="width:34%">المتوفر في الملف</th></tr>${e.t.map((t,j)=>{const m=its.filter(i=>i.type===t[0]);return`<tr><td>${ar(j+1)}</td><td>${esc(t[0])}</td><td>${m.length?`✓ ${ar(m.length)} ${m.length>2&&m.length<11?'تقارير':'تقرير'}`:''}</td></tr>`}).join('')}</table><p class="mut" style="margin-top:12px">عدد شواهد هذا العنصر في الملف: ${ar(its.length)}</p><div style="width:200px;margin:40px auto 0;opacity:.85">${ART}</div></div>`;
+  h+=its.map(i=>card(i,rev,P)).join('')});
  const ap=P.status==='approved';
  h+=`<div class="pg"><h2>الاعتماد</h2><p>أُعدّ هذا الملف لتوثيق الأداء المهني للعام الدراسي ${esc(p.Year||P.year)}.${ap?` واعتُمد بتاريخ ${fmtTs(P.approved_at)}.`:''}</p><div class="sig"><div>${esc(p.Role||'المعلمة')}<br><b>${esc(p.Name)}</b></div><div>مديرة المدرسة<br><b>${esc(ap?(P.approver_name||p.Boss):p.Boss)}</b>${ap&&P.signature?`<img src="${P.signature}" alt="توقيع المديرة">`:''}</div></div></div>`;
  $('doc').innerHTML=h;

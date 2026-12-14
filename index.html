@@ -209,6 +209,21 @@ main{padding:22px clamp(14px,3vw,32px) 100px}
   .evd .ph img{width:100%;height:220px;object-fit:cover;border-radius:10px;background:var(--p4)}
   .evd .ph.one{grid-template-columns:1fr}.evd .ph.one img{height:320px}
   .evd p{margin:0}
+  .rep{padding:30px 36px}
+  .rh{background:linear-gradient(90deg,var(--p),var(--p2));color:#fff;border-radius:12px;padding:12px 18px;text-align:center;margin-bottom:14px}
+  .rh b{display:block;font-size:22px;font-weight:900}.rh small{opacity:.85;font-size:13px}
+  .ri{margin-bottom:14px}.ri th{width:17%;background:var(--p4)!important;color:var(--p);font-size:14px}.ri td{font-size:15px}
+  .rb{background:var(--p5);border-right:5px solid var(--p2);color:var(--p);font-weight:900;padding:6px 12px;border-radius:8px;margin:14px 0 8px;font-size:16px;break-after:avoid}
+  .rl{margin:0;padding-inline-start:22px;font-size:15px;line-height:1.85}.rt{margin:0;font-size:15.5px;line-height:1.95}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .ph3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .ph3 img{width:100%;height:170px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--p4)}
+  .ph3.n1{grid-template-columns:minmax(0,1fr)}.ph3.n1 img{height:300px;object-fit:contain;background:var(--p5)}
+  .ph3.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.ph3.n2 img{height:220px}
+  .ph3.n4{grid-template-columns:repeat(2,minmax(0,1fr))}.ph3.n4 img{height:150px}
+  .noimg{grid-column:1/-1;border:2px dashed var(--line);border-radius:10px;padding:26px;text-align:center;color:var(--mut)}
+  .rsig{display:flex;justify-content:space-between;gap:20px;margin-top:22px;padding-top:12px;border-top:1px dashed var(--p3);font-size:15px}
+  @media(max-width:700px){.rep{padding:18px 14px}.two{grid-template-columns:1fr}.ph3 img{height:110px}}
   .rnote{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
   .rnote .cm{margin:0 0 6px}
   .rnote form{display:flex;gap:8px}.rnote input{flex:1}
@@ -221,6 +236,7 @@ main{padding:22px clamp(14px,3vw,32px) 100px}
    .app{display:block}main{padding:0}
    .pg{box-shadow:none;border-radius:0;margin:0;padding:0;max-width:none;break-after:page}
    .cover{min-height:265mm}
+   .rep .ph3 img{height:135px}.rep .ph3.n1 img{height:215px}.rep .ph3.n2 img{height:175px}.rep .ph3.n4 img{height:120px}.rep .rb{margin:10px 0 6px}
    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
   </style>
@@ -277,6 +293,11 @@ dialog::backdrop{background:#2a214099}
    <textarea id="eText" rows="5"></textarea>
    <div style="margin-top:8px"><button type="button" class="ghost" id="eRegen">اكتب صياغة أخرى</button></div>
   </div>
+  <details class="gen" id="eMore"><summary style="cursor:pointer;font-weight:700;padding:8px 0">الأهداف والنتائج والتوصيات في التقرير (جاهزة، ويمكنك تعديلها)</summary>
+   <label for="eGoals">الأهداف (كل هدف في سطر)</label><textarea id="eGoals" rows="4"></textarea>
+   <label for="eRes">النتائج (كل نتيجة في سطر)</label><textarea id="eRes" rows="4"></textarea>
+   <label for="eRecs">التوصيات (كل توصية في سطر)</label><textarea id="eRecs" rows="3"></textarea>
+  </details>
   <div class="acts"><button type="button" class="warn" id="eDel" hidden>نقل إلى السلة</button><span></span><button type="submit">حفظ</button></div>
  </form>
 </dialog>
@@ -440,6 +461,23 @@ const EL=[
 ].map(e=>({...e,kind:'إضافة شاهد',L:['عنوان الدرس أو النشاط','الصف'],P:['مثال: الكسور الاعتيادية','مثال: الخامس'],T:TE,C:CE}));
 const ALL=[...SEC,...EL];
 
+/* ===== محتوى التقارير: عنوان التقرير والأهداف والنتائج والتوصيات لكل قسم ===== */
+const REP={
+duties:{t:'تقرير {type}',g:['الالتزام بأنظمة العمل ولوائحه','تحقيق الانضباط في اليوم الدراسي','الإسهام في سير العمل المدرسي بكفاءة','تقديم القدوة الحسنة للطالبات'],r:['انتظام اليوم الدراسي','استثمار الوقت المدرسي بفاعلية','بيئة مدرسية منضبطة وآمنة','رضا إدارة المدرسة عن الأداء'],c:['الاستمرار في الالتزام والانضباط','توثيق المهام المنفذة أولاً بأول','التعاون مع الزميلات في تنفيذ المهام']},
+community:{t:'تقرير {type}',g:['تبادل الخبرات التربوية مع الزميلات','تطوير الممارسات التدريسية','نشر الممارسات المتميزة داخل المدرسة','تعزيز ثقافة التعلم المهني المستمر'],r:['تبادل خبرات تعليمية ناجحة','تحسين الممارسات داخل الصف','الاتفاق على استراتيجيات مناسبة','تعزيز روح العمل الجماعي'],c:['الاستمرار في اللقاءات المهنية الدورية','تطبيق الممارسات المتفق عليها','توثيق أثر التطبيق داخل الصف']},
+parents:{t:'تقرير التفاعل مع أولياء الأمور ({type})',g:['تعزيز التواصل بين المدرسة والأسرة','متابعة مستوى الطالبات الدراسي والسلوكي','إشراك أولياء الأمور في دعم التعلم','معالجة الصعوبات بشكل مبكر'],r:['تحسن مستوى بعض الطالبات','زيادة التزام الطالبات بالواجبات','تعزيز العلاقة بين المدرسة والأسرة','تعاون إيجابي من أولياء الأمور'],c:['الاستمرار في تنويع وسائل التواصل','تفعيل اللقاءات الدورية مع أولياء الأمور','تعزيز دور الأسرة في متابعة الطالبة']},
+strategies:{t:'تقرير استراتيجية التدريس ({type})',g:['زيادة تفاعل الطالبات داخل الحصة','تنمية مهارات التفكير لدى الطالبات','مراعاة الفروق الفردية','جعل الطالبة محوراً للعملية التعليمية'],r:['مشاركة فاعلة من الطالبات','تحسن مستوى الفهم لدى الطالبات','ظهور أفكار متنوعة ومبدعة','تعزيز روح التعاون والعمل الجماعي'],c:['الاستمرار في تنويع استراتيجيات التدريس','مراعاة الفروق الفردية بين الطالبات','توظيف الوسائل التعليمية لدعم التعلم']},
+results:{t:'تقرير {type}',g:['رفع مستوى التحصيل الدراسي','معالجة جوانب الضعف لدى الطالبات','تعزيز التفوق وتحفيز المتميزات','قياس أثر التدخل على المستوى'],r:['تحسن ملحوظ في مستوى الطالبات','ارتفاع نسبة إتقان المهارات','زيادة دافعية الطالبات نحو التعلم','تقلص الفجوة بين مستويات الطالبات'],c:['متابعة الطالبات بعد انتهاء الخطة','إعادة القياس للتأكد من ثبات التحسن','إشراك أولياء الأمور في المتابعة']},
+plan:{t:'تقرير {type}',g:['تنظيم تقديم المنهج وفق التقويم الدراسي','وضوح أهداف التعلم لكل درس','تحقيق التكامل بين التخطيط والتنفيذ','ضمان تغطية المنهج في الوقت المحدد'],r:['سير منتظم في تقديم المنهج','وضوح مسار التعلم للطالبات','تحقيق أهداف الدروس','حسن استثمار وقت الحصة'],c:['مراجعة الخطة دورياً وتعديلها عند الحاجة','ربط الخطة بنتائج التقويم','توثيق ما نُفّذ من الخطة أولاً بأول']},
+tech:{t:'تقرير استخدام تقنية ({type})',g:['تحسين جودة التعليم وجعل الدرس أكثر وضوحاً وجاذبية','زيادة تفاعل الطالبات ومشاركتهن','تبسيط المفاهيم وتقريبها','إكساب الطالبات مهارات استخدام التقنية بأمان'],r:['زيادة انتباه الطالبات وتركيزهن','تحسن فهم المفاهيم المجردة','مشاركة فاعلة من الطالبات','تثبيت المعلومات بشكل أفضل'],c:['الاستمرار في توظيف التقنية في الدروس','تنويع الأدوات والتطبيقات التعليمية','تدريب الطالبات على الاستخدام الآمن للتقنية']},
+env:{t:'تقرير تهيئة البيئة التعليمية ({type})',g:['توفير بيئة صفية آمنة ومحفزة','تنظيم الصف بما يخدم أنشطة التعلم','تهيئة الطالبات نفسياً للتعلم','تعزيز الانتماء للصف والمدرسة'],r:['زيادة تفاعل الطالبات داخل الحصة','تحسن مستوى الانضباط','بيئة تعليمية محفزة ومريحة','ارتفاع مستوى التحصيل الدراسي'],c:['الاستمرار في تحسين البيئة الصفية','إشراك الطالبات في تنظيم الصف','تحديث اللوحات والأركان التعليمية دورياً']},
+manage:{t:'تقرير الإدارة الصفية ({type})',g:['ضبط الصف وتنظيم سير الحصة','تعزيز السلوك الإيجابي لدى الطالبات','استثمار وقت الحصة بفاعلية','تنمية المسؤولية لدى الطالبات'],r:['انضباط واضح داخل الصف','ارتفاع السلوك الإيجابي','حسن استثمار وقت التعلم','مشاركة الطالبات في إدارة الصف'],c:['الاستمرار في تطبيق القواعد الصفية','تنويع أساليب التعزيز','توزيع الأدوار على الطالبات بشكل دوري']},
+analysis:{t:'تقرير {type}',g:['تحديد المهارات غير المتقنة','تشخيص أسباب ضعف التحصيل','تصنيف الطالبات حسب مستوياتهن','بناء خطط علاجية وإثرائية مناسبة'],r:['تحديد دقيق لجوانب القوة والضعف','تصنيف الطالبات إلى فئات واضحة','بناء خطط دعم مبنية على البيانات','توجيه التدريس نحو الاحتياج الفعلي'],c:['تنفيذ الخطط العلاجية والإثرائية','إعادة القياس بعد المعالجة','مشاركة النتائج مع أولياء الأمور']},
+assess:{t:'تقرير تنوع أساليب التقويم ({type})',g:['قياس مدى تحقق أهداف التعلم','تنويع أدوات التقويم بما يناسب الطالبات','تقديم تغذية راجعة فورية','تنمية مهارات التقويم الذاتي'],r:['صورة شاملة عن مستوى الطالبات','تغذية راجعة فاعلة','اكتشاف جوانب الضعف مبكراً','زيادة وعي الطالبات بتعلمهن'],c:['الاستمرار في تنويع أساليب التقويم','توظيف نتائج التقويم في تحسين التدريس','إشراك الطالبات في تقويم أعمالهن']},
+courses:{t:'تقرير {type}',g:['تطوير المهارات المهنية','الاطلاع على المستجدات التربوية','تحسين الممارسات التدريسية','تحقيق النمو المهني المستمر'],r:['اكتساب مهارات ومعارف جديدة','تطبيق ما تم تعلمه داخل الصف','تحسن في الأداء المهني','نقل الخبرة للزميلات'],c:['تطبيق مخرجات البرنامج في الدروس','مشاركة الزميلات بما تم اكتسابه','الاستمرار في حضور البرامج التطويرية']},
+achv:{t:'تقرير {type}',g:['خدمة الطالبات والمجتمع المدرسي','تنمية القيم والمهارات لدى الطالبات','إثراء البيئة المدرسية','تحقيق أثر إيجابي ملموس'],r:['تفاعل واسع من الطالبات','أثر إيجابي في البيئة المدرسية','تعزيز روح المبادرة والإبداع','إشادة من إدارة المدرسة'],c:['الاستمرار في المبادرات النوعية','توسيع دائرة المستفيدات','توثيق المبادرة ونشرها كتجربة ناجحة']}
+};
+
 
 /* ===== الاتصال ===== */
 const SB_URL='https://izjktapxiqnsljusrkrf.supabase.co',SB_KEY='sb_publishable_G-7loI5l3hfSPMYVAH6hBg_NprUMxsY';
@@ -546,7 +584,7 @@ async function start(){
   if(hasOwnFile())await loadOwn();
  }catch(e){if(!member){member={role:'teacher',full_name:me.user_metadata?.full_name||''}}}
  $('auth').hidden=true;$('app').hidden=false;$('tabbar').hidden=false;
- if(hasOwnFile()&&!pf?.profile?.Name){go('setup')}else go(hasOwnFile()?'home':'review');
+ if(hasOwnFile()&&pf&&!pf.profile?.Subject&&!pf.profile?.Grades&&!items.length){go('setup')}else go(hasOwnFile()?'home':'review');
  sync();
 }
 async function loadOwn(){
@@ -560,7 +598,7 @@ async function loadOwn(){
  const{data:cs}=await sb.from('comments').select('*').eq('portfolio_id',pf.id).order('created_at');comments=cs||[];
  await signPics(items);saveLocal();
 }
-const fromRow=x=>({id:x.id,el:x.el,type:x.type,topic:x.topic||'',cls:x.cls||'',date:x.item_date||'',text:x.body||'',photos:x.photos||[],localPics:[],deleted_at:x.deleted_at,dirty:false});
+const fromRow=x=>({id:x.id,el:x.el,type:x.type,topic:x.topic||'',cls:x.cls||'',date:x.item_date||'',text:x.body||'',photos:x.photos||[],localPics:[],deleted_at:x.deleted_at,extra:x.extra||{},dirty:false});
 async function signPics(list){
  const need=[...new Set(list.flatMap(i=>i.photos||[]))].filter(p=>!picUrl[p]);
  for(let i=0;i<need.length;i+=100){const{data}=await sb.storage.from('evidence').createSignedUrls(need.slice(i,i+100),60*60*6);for(const d of data||[])if(d.signedUrl)picUrl[d.path]=d.signedUrl}
@@ -580,7 +618,7 @@ async function sync(){
     const{error}=await sb.storage.from('evidence').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;
     it.photos.push(path);picUrl[path]=d;it.localPics.shift();await saveLocal();
    }
-   const{error}=await sb.from('items').upsert({id:it.id,portfolio_id:pf.id,owner_id:me.id,el:it.el,type:it.type,topic:it.topic,cls:it.cls,item_date:it.date||null,body:it.text,photos:it.photos,deleted_at:it.deleted_at||null});
+   const{error}=await sb.from('items').upsert({id:it.id,portfolio_id:pf.id,owner_id:me.id,el:it.el,type:it.type,topic:it.topic,cls:it.cls,item_date:it.date||null,body:it.text,photos:it.photos,deleted_at:it.deleted_at||null,extra:it.extra||{}});
    if(error)throw error;it.dirty=false;await saveLocal();
   }
  }catch(e){syncErr=e.message||'خطأ';console.warn(e)}
@@ -651,6 +689,8 @@ function openAdd(elId,editId){
  $('dTypes').innerHTML=e.t.map(t=>`<button type="button" aria-pressed="${t[0]===cur.type}">${t[0]}</button>`).join('');
  $('eTopic').value=it?it.topic:'';$('eClass').value=it?it.cls:'';$('eDate').value=it?it.date:today();
  $('eText').value=it?it.text:'';$('eDel').hidden=!it;
+ const R=REP[e.id]||{g:[],r:[],c:[]},X=it&&it.extra&&it.extra.goals?it.extra:{goals:R.g,results:R.r,recs:R.c};
+ $('eGoals').value=(X.goals||[]).join('\n');$('eRes').value=(X.results||[]).join('\n');$('eRecs').value=(X.recs||[]).join('\n');$('eMore').open=false;
  drawPics();if(!it)gen();$('dlg').showModal();
 }
 function gen(next){
@@ -668,18 +708,33 @@ const shrink=f=>new Promise(r=>{const u=URL.createObjectURL(f),im=new Image();im
 $('eFiles').addEventListener('change',async ev=>{for(const f of ev.target.files){if(cur.photos.length+cur.localPics.length>=4)break;const d=await shrink(f);if(d)cur.localPics.push(d)}ev.target.value='';drawPics()});
 function drawPics(){$('ePics').innerHTML=[...cur.photos.map((p,i)=>`<figure><img src="${picUrl[p]||''}" alt="صورة"><button type="button" data-rm="p${i}">إزالة</button></figure>`),...cur.localPics.map((p,i)=>`<figure><img src="${p}" alt="صورة"><button type="button" data-rm="l${i}">إزالة</button></figure>`)].join('')}
 $('ePics').addEventListener('click',ev=>{const b=ev.target.closest('[data-rm]');if(!b)return;const k=b.dataset.rm;if(k[0]==='p')cur.photos.splice(+k.slice(1),1);else cur.localPics.splice(+k.slice(1),1);drawPics()});
+const lines=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
 $('fEv').addEventListener('submit',ev=>{ev.preventDefault();
  const old=cur.id?items.find(x=>x.id===cur.id):null;
- const it={id:cur.id||uuid(),el:cur.el,type:cur.type,topic:$('eTopic').value.trim(),cls:$('eClass').value.trim(),date:$('eDate').value,text:$('eText').value.trim(),photos:cur.photos,localPics:cur.localPics,deleted_at:old?old.deleted_at:null,dirty:true};
+ const it={id:cur.id||uuid(),el:cur.el,type:cur.type,topic:$('eTopic').value.trim(),cls:$('eClass').value.trim(),date:$('eDate').value,text:$('eText').value.trim(),photos:cur.photos,localPics:cur.localPics,deleted_at:old?old.deleted_at:null,dirty:true,
+  extra:{goals:lines('eGoals'),results:lines('eRes'),recs:lines('eRecs')}};
  const i=items.findIndex(x=>x.id===it.id);if(i>-1)items[i]=it;else items.push(it);
  saveLocal();$('dlg').close();go('home');sync();
 });
 $('eDel').onclick=()=>{const it=items.find(x=>x.id===cur.id);it.deleted_at=new Date().toISOString();it.dirty=true;saveLocal();$('dlg').close();go('home');sync()};
 
 /* ===== الملف الجاهز ===== */
-function card(i,rev){
- const ps=picsOf(i);
- return`<div class="evd"><h3>${esc(i.type)}${i.topic?' — '+esc(i.topic):''}</h3><div class="m">${esc([i.cls,fmtDate(i.date)].filter(Boolean).join(' · '))}</div>${ps.length?`<div class="ph ${ps.length===1?'one':''}">${ps.map(s=>`<img src="${s}" alt="">`).join('')}</div>`:''}<p>${esc(i.text)}</p>${rev?`<div class="rnote">${notesOfRev(i.id).map(c=>`<div class="cm"><b>ملاحظتك:</b> ${esc(c.body)}</div>`).join('')}<form data-note="${i.id}"><input placeholder="اكتبي ملاحظة على هذا الشاهد"><button class="ghost">أضيفي</button></form></div>`:''}</div>`;
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const dayOf=d=>{if(!d)return'';const[y,m,x]=String(d).slice(0,10).split('-').map(Number);return DAYS[new Date(y,m-1,x).getDay()]};
+const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+function card(i,rev,P){
+ const e=ALL.find(x=>x.id===i.el)||{n:'',L:['الموضوع','الصف']},R=REP[i.el]||{t:'تقرير {type}',g:[],r:[],c:[]},X=i.extra&&i.extra.goals?i.extra:{goals:R.g,results:R.r,recs:R.c};
+ const p=(P&&P.profile)||{},ps=picsOf(i),title=R.t.replace('{type}',i.type);
+ const photos=ps.length?ps.map(s=>`<img src="${s}" alt="">`).join(''):'<span class="noimg">لم تُرفق صور</span>';
+ return`<div class="pg rep"><div class="rh"><b>${esc(title)}</b><small>${esc(e.n)}${e.w?' · الوزن '+ar(e.w)+'٪':''}</small></div>
+ <table class="ri"><tr><th>اليوم والتاريخ</th><td>${esc([dayOf(i.date),fmtDate(i.date)].filter(Boolean).join(' '))}</td><th>${esc(e.L[1])}</th><td>${esc(i.cls)}</td></tr>
+ <tr><th>المادة</th><td>${esc(p.Subject||'')}</td><th>${esc(e.L[0])}</th><td>${esc(i.topic)}</td></tr></table>
+ ${X.goals&&X.goals.length?`<div class="rb">الأهداف</div><ol class="rl">${li(X.goals)}</ol>`:''}
+ <div class="rb">تفاصيل التنفيذ</div><p class="rt">${esc(i.text)}</p>
+ <div class="two"><div><div class="rb">النتائج</div><ul class="rl">${li(X.results)}</ul></div><div><div class="rb">التوصيات</div><ul class="rl">${li(X.recs)}</ul></div></div>
+ <div class="rb">الشواهد</div><div class="ph3 n${Math.min(ps.length,4)}">${photos}</div>
+ <div class="rsig"><span>${esc(p.Role||'المعلمة')}: <b>${esc(p.Name||'')}</b></span><span>مديرة المدرسة: <b>${esc(p.Boss||'')}</b></span></div>
+ ${rev?`<div class="rnote">${notesOfRev(i.id).map(c=>`<div class="cm"><b>ملاحظتك:</b> ${esc(c.body)}</div>`).join('')}<form data-note="${i.id}"><input placeholder="اكتبي ملاحظة على هذا الشاهد"><button class="ghost">أضيفي</button></form></div>`:''}</div>`;
 }
 let revComments=[];const notesOfRev=id=>revComments.filter(c=>c.item_id===id);
 function renderFile(P,ITEMS,COMMENTS,rev){
@@ -687,9 +742,9 @@ function renderFile(P,ITEMS,COMMENTS,rev){
  let h=`<div class="pg cover"><div style="width:240px">${ART}</div><div class="sub" style="margin-top:20px">${esc(p.School)}</div><h1>ملف الإنجاز المهني</h1><div class="nm">${esc(p.Name)}</div><div class="sub">${esc([p.Role,p.Subject].filter(Boolean).join(' — '))}</div><div class="sub" style="margin-top:26px">العام الدراسي ${esc(p.Year||P.year)}</div></div>`;
  h+=`<div class="pg"><h2>البيانات الوظيفية</h2><table><tbody>${[['الاسم',p.Name],['الوظيفة',p.Role],['التخصص',p.Subject],['الصفوف',p.Grades],['المدرسة',p.School],['سنوات الخدمة',p.Years],['العام الدراسي',p.Year],['المديرة',p.Boss]].filter(r=>r[1]).map(r=>`<tr><th style="width:32%">${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>`;
  h+=`<div class="pg"><h2>ملخص الشواهد حسب عناصر الأداء</h2><table><thead><tr><th>العنصر</th><th style="width:70px">الوزن</th><th style="width:80px">الشواهد</th><th style="width:28%"></th></tr></thead><tbody>${EL.map(e=>{const n=c(e.id);return`<tr><td>${e.n}</td><td>${ar(e.w)}٪</td><td>${n?ar(n):'—'}</td><td><div class="sb"><span style="width:${n/max*100}%"></span></div></td></tr>`}).join('')}</tbody></table><p class="mut" style="margin-top:14px">الدورات وبرامج التطوير: ${ar(c('courses'))} · الإنجازات والمبادرات: ${ar(c('achv'))}</p></div>`;
- const cs=by('courses');if(cs.length)h+=`<div class="pg"><h2>التطوير المهني والدورات</h2><table><thead><tr><th>البرنامج</th><th>النوع</th><th>الجهة</th><th>التاريخ</th></tr></thead><tbody>${cs.map(i=>`<tr><td>${esc(i.topic)}</td><td>${esc(i.type)}</td><td>${esc(i.cls)}</td><td>${esc(fmtDate(i.date))}</td></tr>`).join('')}</tbody></table><div style="margin-top:20px">${cs.filter(i=>picsOf(i).length||rev).map(i=>card(i,rev)).join('')}</div></div>`;
- const ac=by('achv');if(ac.length)h+=`<div class="pg"><h2>الإنجازات والمبادرات</h2>${ac.map(i=>card(i,rev)).join('')}</div>`;
- for(const e of EL){const its=by(e.id);if(its.length)h+=`<div class="pg"><h2>${e.n}</h2>${its.map(i=>card(i,rev)).join('')}</div>`}
+ const cs=by('courses');if(cs.length)h+=`<div class="pg"><h2>التطوير المهني والدورات</h2><table><thead><tr><th>البرنامج</th><th>النوع</th><th>الجهة</th><th>التاريخ</th></tr></thead><tbody>${cs.map(i=>`<tr><td>${esc(i.topic)}</td><td>${esc(i.type)}</td><td>${esc(i.cls)}</td><td>${esc(fmtDate(i.date))}</td></tr>`).join('')}</tbody></table></div>${cs.map(i=>card(i,rev,P)).join('')}`;
+ h+=by('achv').map(i=>card(i,rev,P)).join('');
+ for(const e of EL)h+=by(e.id).map(i=>card(i,rev,P)).join('');
  const ap=P.status==='approved';
  h+=`<div class="pg"><h2>الاعتماد</h2><p>أُعدّ هذا الملف لتوثيق الأداء المهني للعام الدراسي ${esc(p.Year||P.year)}.${ap?` واعتُمد بتاريخ ${fmtTs(P.approved_at)}.`:''}</p><div class="sig"><div>${esc(p.Role||'المعلمة')}<br><b>${esc(p.Name)}</b></div><div>مديرة المدرسة<br><b>${esc(ap?(P.approver_name||p.Boss):p.Boss)}</b>${ap&&P.signature?`<img src="${P.signature}" alt="توقيع المديرة">`:''}</div></div></div>`;
  $('doc').innerHTML=h;
